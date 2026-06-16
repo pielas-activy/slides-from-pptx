@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteka komponentow - wyciagnieta z slajdow Klient</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+
+<!--
+  ============================================================================
+  BIBLIOTEKA KOMPONENTOW
+  Zrodlo: realne slajdy klient-s1..s7.html (deck Activy x KLIENT)
+  ----------------------------------------------------------------------------
+  Wszystkie komponenty uzywaja zmiennych CSS (var(--brand), var(--accent-purple),
+  var(--ink), var(--font-display) itd.) - ZERO hardkodowanych hexow w
+  komponentach. Dzieki temu galeria dziala z dowolnym :root.
+  Ponizszy :root to KANONICZNY root (jedyne zrodlo prawdy nazw tokenow).
+  Podmien :root na wlasny i komponenty przejma nowa marke.
+  ============================================================================
+-->
+
+<style>
+/* ---------------------------------------------------------------------------
+   KANONICZNY :ROOT (jedyne zrodlo prawdy nazw tokenow)
+   --------------------------------------------------------------------------- */
+:root{
+  /* === Rdzen marki === */
+  --brand:         #26C16F;  /* glowny akcent: eyebrow, tytuly, CTA, pigulka, highlight */
+  --brand-strong:  #27B767;  /* ciemniejsza zielen: obrysy, cienkie linie, hover */
+  --on-brand:      #FFFFFF;  /* tekst/ikony na tle --brand */
+
+  /* === Tekst (ink) === */
+  --ink:           #444444;  /* glowny tekst naglowkow i tresci */
+  --ink-muted:     #545454;  /* tekst drugorzedny / dlugie akapity, bullety */
+  --ink-soft:      #737373;  /* captiony, metki, jednostki */
+  --ink-contrast:  #000000;  /* mocny kontrast (oszczednie) */
+
+  /* === Powierzchnie === */
+  --paper:             #FFFFFF;  /* tlo slajdu i kart */
+  --surface-mint:      #A8E6C5;  /* mocny zielony blob/arch tla */
+  --surface-mint-soft: #DEF7EA;  /* subtelny zielony panel/kafel */
+  --surface-sand:      #F2EFE8;  /* ciepla kremowa powierzchnia (arch) */
+  --surface-cloud:     #F7F9FC;  /* chlodne prawie biale tlo pomocnicze */
+  --line:              #C4C9CF;  /* neutralne obrysy / ramki kart */
+  --line-soft:         #BFE6D2;  /* mietowy divider na tincie */
+
+  /* === Akcenty kategorii / danych === */
+  --accent-purple: #A038F6;  /* pigulki nawigacji, bullety, blob */
+  --accent-orange: #FF8600;  /* highlighty liczb, cieply akcent */
+  --accent-blue:   #5479F7;  /* alt tytul, serie wykresow, watek danych */
+
+  /* === Typografia === */
+  --font-display: 'Poppins', system-ui, sans-serif;  /* tytuly */
+  --font-body:    'Poppins', system-ui, sans-serif;  /* tresc */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fs-display: 88px;
+  --fs-h1:      53px;
+  --fs-h2:      39px;
+  --fs-eyebrow: 27px;
+  --fs-body-lg: 28px;
+  --fs-body:    24px;
+  --fs-caption: 18px;
+  --eyebrow-track: 0.16em;  /* letter-spacing dla eyebrow / wersalikow */
+
+  /* === Ksztalt === */
+  --radius-pill: 60px;
+  --radius-card: 18px;
+  --radius-sm:   8px;
+  --shadow-card: 0 10px 30px rgba(0,0,0,.08);
+  --shadow-soft: 0 4px 16px rgba(0,0,0,.06);
+
+  /* === Uklad / safe-area (z destylacji 16 slajdow) === */
+  --margin-x:      5.6%;  /* lewy/prawy margines tresci */
+  --margin-top:    3.4%;  /* gorny pas (logo) */
+  --margin-bottom: 4%;    /* dolna stopka */
+}
+
+/* ---------------------------------------------------------------------------
+   GALERIA - chrome strony (NIE czesc komponentow)
+   --------------------------------------------------------------------------- */
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:#faf9f5;
+  line-height:1.5;
+  padding:48px 32px 96px;
+}
+.gallery-head{max-width:1100px;margin:0 auto 40px}
+.gallery-head h1{font-family:var(--font-display);font-weight:800;font-size:34px;color:var(--ink);letter-spacing:-0.5px}
+.gallery-head p{color:var(--ink-muted);margin-top:8px;max-width:760px}
+.demo{
+  max-width:1100px;margin:0 auto 28px;
+  background:var(--paper);border:1px solid #e7e5dc;border-radius:14px;
+  overflow:hidden;
+}
+.demo__label{
+  font-family:var(--font-display);font-weight:700;font-size:13px;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-muted);
+  padding:14px 20px;background:#f5f4ee;border-bottom:1px solid #e7e5dc;
+}
+.demo__label small{display:block;font-weight:400;letter-spacing:0;text-transform:none;color:#75716b;margin-top:3px;font-size:12px}
+.demo__stage{padding:32px;position:relative;min-height:120px}
+.demo__stage--dark{background:#1f1f24}
+.demo__stage--canvas{background:var(--paper);overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="gallery-head">
+  <h1>Biblioteka komponentow</h1>
+  <p>Powtarzalne wzorce wizualne wyciagniete z 7 realnych slajdow (deck Activy x KLIENT).
+     Kazdy komponent uzywa zmiennych CSS z :root powyzej. Podmien :root na swoja palete - komponenty przejma nowa marke.</p>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 1: PIGULKA-KATEGORIA (category pill)
+     Przeznaczenie: kolorowy badge z bold tekstem. Nawigacja / tagi / labelki
+     kategorii. Zrodlo: slajd 1 (pills INTEGRACJA/ZDROWIE...).
+     =========================================================================== -->
+<style>
+.c-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:43px;padding:0 20px;
+  background:var(--accent-purple);
+  color:var(--on-brand);
+  border-radius:22px;
+  font-family:var(--font-display);font-weight:700;font-size:19px;
+  letter-spacing:0.3px;white-space:nowrap;
+}
+.c-pill--brand{background:var(--brand)}        /* wariant w kolorze marki */
+.c-pill--outline{                               /* wariant obrysowy */
+  background:transparent;color:var(--brand);
+  box-shadow:inset 0 0 0 2px var(--brand);
+}
+</style>
+<div class="demo">
+  <div class="demo__label">1. Pigulka-kategoria <small>kolorowy badge z bold tekstem; warianty: accent / brand / outline</small></div>
+  <div class="demo__stage">
+    <span class="c-pill">INTEGRACJA</span>
+    <span class="c-pill">ZDROWIE</span>
+    <span class="c-pill c-pill--brand">KULTURA ORG.</span>
+    <span class="c-pill c-pill--outline">ESG</span>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 2: KARTA (card)
+     Przeznaczenie: biala karta z cieniem i zaokraglonymi rogami. Kontener na
+     dowolna tresc (statystyki, mini-feature, cytat). Zrodlo: stat cards slajd 3.
+     =========================================================================== -->
+<style>
+.c-card{
+  background:var(--paper);
+  border-radius:var(--radius-card);
+  box-shadow:var(--shadow-card);
+  padding:24px 26px;
+  max-width:300px;
+}
+.c-card__title{font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--ink);margin-bottom:8px}
+.c-card__body{color:var(--ink-muted);font-size:16px}
+.c-card--brand{box-shadow:var(--shadow-card);border-top:4px solid var(--brand)}
+</style>
+<div class="demo">
+  <div class="demo__label">2. Karta <small>biala karta z cieniem; opcjonalny pasek marki na gorze</small></div>
+  <div class="demo__stage" style="display:flex;gap:24px;flex-wrap:wrap">
+    <div class="c-card">
+      <div class="c-card__title">Pelna obsluga akcji</div>
+      <div class="c-card__body">Wlaczenie, zarzadzanie i materialy promocyjne w cenie programu.</div>
+    </div>
+    <div class="c-card c-card--brand">
+      <div class="c-card__title">Wariant z akcentem</div>
+      <div class="c-card__body">Ta sama karta z paskiem marki na gorze do wyrozniania.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 3: NAGLOWEK-SEKCJI (section header)
+     Przeznaczenie: eyebrow (mala spacjowana etykieta) + duzy tytul. Powtarza
+     sie na KAZDYM slajdzie tresciowym (s3-s7). Zrodlo: eyebrow + headline.
+     =========================================================================== -->
+<style>
+.c-section-head{max-width:760px}
+.c-section-head__eyebrow{
+  font-family:var(--font-display);font-weight:600;font-size:26px;
+  color:var(--brand);
+  letter-spacing:var(--eyebrow-track);
+  line-height:1.1;text-transform:uppercase;
+}
+.c-section-head__title{
+  font-family:var(--font-display);font-weight:700;font-size:50px;
+  color:var(--ink);
+  line-height:1.1;letter-spacing:-0.5px;margin-top:14px;
+}
+.c-section-head--brand .c-section-head__title{color:var(--brand)} /* tytul w kolorze marki (jak s2/s3) */
+</style>
+<div class="demo">
+  <div class="demo__label">3. Naglowek sekcji <small>spacjowany eyebrow + duzy tytul; wariant z tytulem w kolorze marki</small></div>
+  <div class="demo__stage">
+    <div class="c-section-head">
+      <div class="c-section-head__eyebrow">DLACZEGO TO DZIALA?</div>
+      <div class="c-section-head__title">Activy dla blue i white collars</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 4: STOPKA Z LOGO (footer / logo lockup)
+     Przeznaczenie: pasek z logo marki + partnera, zwykle prawy gorny rog albo
+     dol slajdu. Zrodlo: logo Activy top-right na kazdym slajdzie + logo strip.
+     Tu logo jako placeholder-text (podmien na <img>).
+     =========================================================================== -->
+<style>
+.c-footer{
+  display:flex;align-items:center;gap:20px;
+  padding-top:16px;border-top:1px solid var(--line-soft);
+  color:var(--ink-muted);font-size:14px;
+}
+.c-footer__logo{
+  font-family:var(--font-display);font-weight:800;font-size:22px;
+  color:var(--brand);letter-spacing:-0.5px;
+}
+.c-footer__spacer{flex:1}
+.c-footer__meta{color:var(--ink-muted);font-size:14px}
+/* wariant: logo lockup w rogu (bez kreski) */
+.c-logo-lockup{display:inline-flex;align-items:center;gap:14px}
+.c-logo-lockup__sep{width:1px;height:26px;background:var(--line-soft)}
+.c-logo-lockup__brand{font-family:var(--font-display);font-weight:800;font-size:24px;color:var(--brand);letter-spacing:-0.5px}
+.c-logo-lockup__partner{font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--ink)}
+</style>
+<div class="demo">
+  <div class="demo__label">4. Stopka z logo <small>pasek stopki marka+meta oraz logo-lockup (marka | partner) do rogu</small></div>
+  <div class="demo__stage">
+    <div class="c-logo-lockup" style="margin-bottom:28px">
+      <span class="c-logo-lockup__brand">activy</span>
+      <span class="c-logo-lockup__sep"></span>
+      <span class="c-logo-lockup__partner">KLIENT</span>
+    </div>
+    <div class="c-footer">
+      <span class="c-footer__logo">activy</span>
+      <span class="c-footer__spacer"></span>
+      <span class="c-footer__meta">activy.app &middot; Wyzwanie sportowe 2026</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 5: BLOK KPI / LICZBA (stat / KPI block)
+     Przeznaczenie: duza liczba + opis. Statystyki efektow (60%, 96%, 77%).
+     Zrodlo: stat cards slajd 3 (tu odtworzone jako czysty HTML/CSS).
+     =========================================================================== -->
+<style>
+.c-kpi{
+  background:var(--paper);
+  border-radius:var(--radius-card);
+  box-shadow:var(--shadow-soft);
+  padding:22px 24px;text-align:center;min-width:200px;
+}
+.c-kpi__value{
+  font-family:var(--font-display);font-weight:800;font-size:56px;
+  color:var(--brand);line-height:1;letter-spacing:-1px;
+}
+.c-kpi__label{color:var(--ink-muted);font-size:16px;margin-top:8px;line-height:1.3}
+/* wariant solidny - liczba na tle marki */
+.c-kpi--filled{background:var(--brand)}
+.c-kpi--filled .c-kpi__value{color:var(--on-brand)}
+.c-kpi--filled .c-kpi__label{color:var(--on-brand);opacity:.92}
+</style>
+<div class="demo">
+  <div class="demo__label">5. Blok KPI / liczba <small>duza liczba + opis; warianty: light oraz solidny na tle marki</small></div>
+  <div class="demo__stage" style="display:flex;gap:24px;flex-wrap:wrap">
+    <div class="c-kpi">
+      <div class="c-kpi__value">96%</div>
+      <div class="c-kpi__label">uczestnikow polecilo akcje</div>
+    </div>
+    <div class="c-kpi c-kpi--filled">
+      <div class="c-kpi__value">400</div>
+      <div class="c-kpi__label">firm skorzystalo z Activy</div>
+    </div>
+    <div class="c-kpi">
+      <div class="c-kpi__value">300k</div>
+      <div class="c-kpi__label">aktywnych pracownikow</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 6: BLOB / KSZTALT TLA (background blob)
+     Przeznaczenie: dekoracyjne organiczne ksztalty i panele tla. Zrodlo:
+     zielony/fioletowy blob (s1), zielony panel (s5), arche (s6), elipsa (s7).
+     Klasy do polozenia w kontenerze .position:relative.
+     =========================================================================== -->
+<style>
+.c-blob{position:absolute;z-index:0;pointer-events:none}
+/* organiczny zaokraglony ksztalt (s1) */
+.c-blob--organic{
+  background:var(--surface-mint);
+  border-radius:45% 0 0 45% / 55% 0 0 55%;
+}
+/* pelny panel boczny (s5) */
+.c-blob--panel{background:var(--surface-mint-soft)}
+/* arch: zaokraglona gora (s6 green arch) */
+.c-blob--arch{background:var(--surface-mint);border-radius:240px 240px 0 0}
+/* miekka elipsa akcentowa (s7 purple) */
+.c-blob--ellipse{background:var(--accent-purple);border-radius:50%}
+/* delikatny radialny wash (s4) */
+.c-blob--wash{
+  background:radial-gradient(ellipse at 60% 60%,
+    color-mix(in srgb, var(--brand) 16%, transparent) 0%,
+    color-mix(in srgb, var(--brand) 6%, transparent) 38%,
+    transparent 66%);
+}
+</style>
+<div class="demo">
+  <div class="demo__label">6. Blob / ksztalt tla <small>organic / panel / arch / ellipse / wash - polozenie inline na .relative</small></div>
+  <div class="demo__stage demo__stage--canvas" style="height:240px">
+    <div class="c-blob c-blob--organic" style="right:-40px;top:-20px;width:200px;height:180px"></div>
+    <div class="c-blob c-blob--arch"    style="left:46%;top:60px;width:150px;height:220px"></div>
+    <div class="c-blob c-blob--ellipse" style="right:120px;bottom:-90px;width:160px;height:160px;opacity:.85"></div>
+    <div class="c-blob c-blob--wash"    style="left:0;bottom:0;width:300px;height:180px"></div>
+    <div style="position:relative;z-index:1;font-family:var(--font-display);font-weight:700;color:var(--ink)">Tresc na wierzchu (z-index:1)</div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 7: LISTA Z PUNKTAMI (bullet list)
+     Przeznaczenie: lista wypunktowana z markerem-kropka i pogrubieniami.
+     Najczestszy element tresci (s1,s3,s5,s6,s7). Marker w kolorze marki lub
+     neutralny; <b> dla emphasis.
+     =========================================================================== -->
+<style>
+.c-bullets{list-style:none;color:var(--ink-muted);font-size:21px;line-height:1.32;max-width:620px}
+.c-bullets li{position:relative;padding-left:26px;margin-bottom:11px}
+.c-bullets li::before{
+  content:"\2022";position:absolute;left:4px;top:-1px;
+  color:var(--ink-muted);font-size:1.05em;
+}
+.c-bullets b{font-weight:600;color:var(--ink)}
+/* wariant: marker w kolorze marki (kropka-akcent jak s1) */
+.c-bullets--brand li::before{color:var(--brand)}
+/* wariant: marker jako kolka accent (s1 nav bullets) */
+.c-bullets--dot li{padding-left:30px}
+.c-bullets--dot li::before{
+  content:"";top:0.45em;left:0;width:14px;height:14px;
+  background:var(--accent-purple);border-radius:50%;
+}
+</style>
+<div class="demo">
+  <div class="demo__label">7. Lista z punktami <small>marker-kropka + pogrubienia; warianty: neutral / brand / dot-accent</small></div>
+  <div class="demo__stage">
+    <ul class="c-bullets c-bullets--brand">
+      <li>Latwe dolaczenie - <b>nie trzeba miec sluzbowego maila</b> ani telefonu</li>
+      <li>Program dostepny jest w <b>12 jezykach</b></li>
+      <li>Grywalizacja miedzy <b>dzialami czy regionami</b> z wspolczynnikiem zaangazowania</li>
+      <li>Activy nie wymaga kart sportowych - <b>wystarczy telefon</b></li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 8 (BONUS): PANEL TINTOWANY (tinted panel)
+     Przeznaczenie: delikatne zaokraglone tlo pod blok tresci (np. dwie kolumny
+     porownania). Zrodlo: panel #def7ea pod bulletami slajd 3 + divider.
+     =========================================================================== -->
+<style>
+.c-panel{
+  background:var(--surface-mint-soft);
+  border-radius:var(--radius-card);
+  padding:32px 36px;
+}
+.c-panel__cols{display:flex;gap:36px}
+.c-panel__col{flex:1}
+.c-panel__divider{width:2px;background:var(--line-soft);align-self:stretch}
+.c-panel__heading{
+  font-family:var(--font-display);font-weight:500;font-size:22px;
+  color:var(--brand);letter-spacing:0.12em;margin-bottom:14px;text-transform:uppercase;
+}
+</style>
+<div class="demo">
+  <div class="demo__label">8. Panel tintowany (bonus) <small>zaokraglone tlo + kolumny z dividerem; do porownan dotychczas/z-marka</small></div>
+  <div class="demo__stage demo__stage--canvas">
+    <div class="c-panel">
+      <div class="c-panel__cols">
+        <div class="c-panel__col">
+          <div class="c-panel__heading">Dotychczas</div>
+          <ul class="c-bullets" style="font-size:16px">
+            <li>HR zbiera screeny i recznie spisuje wyniki</li>
+            <li>Inicjatywy dzialaja kazda osobno</li>
+          </ul>
+        </div>
+        <div class="c-panel__divider"></div>
+        <div class="c-panel__col">
+          <div class="c-panel__heading">Z Activy</div>
+          <ul class="c-bullets c-bullets--brand" style="font-size:16px">
+            <li>Jedno wyzwanie laczy <b>cala organizacje</b></li>
+            <li>Punktacja premiuje <b>regularnosc</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 9 (BONUS): SZEROKA PIGULKA INFO (wide info pill)
+     Przeznaczenie: duzy, wieloliniowy pill jako feature-callout na tle marki.
+     Zrodlo: dwa duze zielone pills slajd 4.
+     =========================================================================== -->
+<style>
+.c-info-pill{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  background:var(--brand);
+  color:var(--on-brand);
+  border-radius:var(--radius-pill);
+  font-family:var(--font-display);font-weight:700;font-size:21px;line-height:1.18;
+  padding:18px 30px;max-width:520px;
+}
+.c-info-pill--accent{background:var(--accent-purple)}
+</style>
+<div class="demo">
+  <div class="demo__label">9. Szeroka pigulka info (bonus) <small>wieloliniowy callout na tle marki; wariant accent</small></div>
+  <div class="demo__stage" style="display:flex;gap:24px;flex-wrap:wrap">
+    <div class="c-info-pill">PONAD 70 DYSCYPLIN ZAPISYWANYCH W ACTIVY LUB ZINTEGROWANE ULUBIONE APLIKACJE</div>
+    <div class="c-info-pill c-info-pill--accent">ZARZADZAJ AKCJA Z PLATFORMY ADMINISTRATORA, POBIERAJ RAPORTY I KOMUNIKUJ SIE</div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 10 (NOWY): OKLADKA / SLAJD TYTULOWY (cover)
+     Przeznaczenie: slajd-okladka. Duzy tytul (--fs-display), eyebrow nad nim,
+     podtytul pod nim oraz logo na dole. Pierwszy slajd decku.
+     =========================================================================== -->
+<style>
+.c-cover{
+  position:relative;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:56px 60px;border-radius:var(--radius-card);
+  background:var(--surface-sand);min-height:340px;overflow:hidden;
+}
+.c-cover__eyebrow{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);
+  font-size:var(--fs-eyebrow);
+  color:var(--brand);letter-spacing:var(--eyebrow-track);
+  text-transform:uppercase;line-height:1.1;
+}
+.c-cover__title{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:var(--fs-display);
+  color:var(--ink);line-height:1.02;letter-spacing:-2px;margin-top:18px;
+}
+.c-cover__subtitle{
+  font-family:var(--font-body);font-weight:var(--fw-regular);
+  font-size:var(--fs-body-lg);
+  color:var(--ink-muted);line-height:1.35;margin-top:20px;max-width:680px;
+}
+.c-cover__logo{
+  font-family:var(--font-display);font-weight:800;font-size:24px;
+  color:var(--brand);letter-spacing:-0.5px;margin-top:36px;
+}
+/* wariant: tytul w kolorze marki */
+.c-cover--brand .c-cover__title{color:var(--brand)}
+</style>
+<div class="demo">
+  <div class="demo__label">10. Okladka / slajd tytulowy (nowy) <small>eyebrow + duzy tytul (--fs-display) + podtytul + logo; wariant brand</small></div>
+  <div class="demo__stage demo__stage--canvas">
+    <div class="c-cover">
+      <div class="c-cover__eyebrow">WYZWANIE SPORTOWE 2026</div>
+      <div class="c-cover__title">Activy x KLIENT</div>
+      <div class="c-cover__subtitle">Program ruchowy laczacy cala organizacje - blue i white collars w jednym wyzwaniu.</div>
+      <div class="c-cover__logo">activy</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 11 (NOWY): PROCES 1-2-3 (steps)
+     Przeznaczenie: ponumerowane kroki w rzedzie. Numery w kolorze --brand,
+     tytul kroku + krotki opis. Schemat dzialania / onboarding.
+     =========================================================================== -->
+<style>
+.c-steps{display:flex;gap:28px;flex-wrap:wrap}
+.c-steps__item{flex:1;min-width:200px}
+.c-steps__num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--brand);color:var(--on-brand);
+  font-family:var(--font-display);font-weight:var(--fw-bold);font-size:28px;
+  margin-bottom:16px;
+}
+.c-steps__title{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:22px;
+  color:var(--ink);margin-bottom:8px;line-height:1.2;
+}
+.c-steps__body{color:var(--ink-muted);font-size:17px;line-height:1.4}
+/* wariant: numer obrysowy (transparentne tlo, brand obrys+tekst) */
+.c-steps--outline .c-steps__num{
+  background:transparent;color:var(--brand);
+  box-shadow:inset 0 0 0 2px var(--brand);
+}
+</style>
+<div class="demo">
+  <div class="demo__label">11. Proces 1-2-3 (nowy) <small>ponumerowane kroki w rzedzie; numery w --brand; wariant outline</small></div>
+  <div class="demo__stage demo__stage--canvas">
+    <div class="c-steps">
+      <div class="c-steps__item">
+        <div class="c-steps__num">1</div>
+        <div class="c-steps__title">Zakladasz wyzwanie</div>
+        <div class="c-steps__body">Wybierasz daty, dyscypliny i zasady punktacji w panelu administratora.</div>
+      </div>
+      <div class="c-steps__item">
+        <div class="c-steps__num">2</div>
+        <div class="c-steps__title">Zespol dolacza</div>
+        <div class="c-steps__body">Pracownicy wchodza przez telefon - bez sluzbowego maila i kart sportowych.</div>
+      </div>
+      <div class="c-steps__item">
+        <div class="c-steps__num">3</div>
+        <div class="c-steps__title">Sledzisz efekty</div>
+        <div class="c-steps__body">Raporty zaangazowania i grywalizacja miedzy dzialami w czasie rzeczywistym.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===========================================================================
+     KOMPONENT 12 (NOWY): CYTAT / TESTIMONIAL (quote)
+     Przeznaczenie: cytat lub opinia. Duzy znak cudzyslowu (--brand), tresc
+     (--ink), podpis autora (--ink-soft). Social proof na slajdzie.
+     =========================================================================== -->
+<style>
+.c-quote{
+  position:relative;
+  background:var(--paper);
+  border-radius:var(--radius-card);
+  box-shadow:var(--shadow-soft);
+  padding:36px 40px 32px;max-width:640px;
+}
+.c-quote__mark{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:88px;line-height:0.6;
+  color:var(--brand);display:block;height:44px;
+}
+.c-quote__text{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:26px;
+  color:var(--ink);line-height:1.32;margin-top:8px;
+}
+.c-quote__author{
+  color:var(--ink-soft);font-size:17px;margin-top:18px;line-height:1.3;
+}
+.c-quote__author b{font-weight:var(--fw-semibold);color:var(--ink-muted)}
+/* wariant: panel tintowany zamiast bialej karty */
+.c-quote--tint{background:var(--surface-mint-soft);box-shadow:none}
+</style>
+<div class="demo">
+  <div class="demo__label">12. Cytat / testimonial (nowy) <small>duzy znak cudzyslowu --brand + tresc --ink + autor --ink-soft; wariant tint</small></div>
+  <div class="demo__stage demo__stage--canvas" style="display:flex;gap:24px;flex-wrap:wrap">
+    <div class="c-quote">
+      <span class="c-quote__mark">&ldquo;</span>
+      <div class="c-quote__text">Pierwszy raz mielismy wyzwanie, w ktore wlaczyla sie produkcja i biuro naraz. Frekwencja zaskoczyla nawet zarzad.</div>
+      <div class="c-quote__author"><b>Anna Kowalska</b> &middot; HR Manager, KLIENT</div>
+    </div>
+    <div class="c-quote c-quote--tint">
+      <span class="c-quote__mark">&ldquo;</span>
+      <div class="c-quote__text">Zero rcznego zbierania screenow. Wszystko w jednym miejscu, a ludzie sami sie napedzali.</div>
+      <div class="c-quote__author"><b>Marek Nowak</b> &middot; Koordynator akcji</div>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>

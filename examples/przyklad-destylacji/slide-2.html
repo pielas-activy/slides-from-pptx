@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activy w liczbach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+/* ===========================================================================
+   KANONICZNY :ROOT - wklejony DOSLOWNIE z /tmp/ds-test/_ds/root.css
+   (jedyne zrodlo prawdy nazw tokenow). Kolory tylko przez var(--...).
+   =========================================================================== */
+:root{
+  /* === Rdzen marki === */
+  --brand:         #26C16F;  /* glowny akcent: eyebrow, tytuly, CTA, pigulka, highlight */
+  --brand-strong:  #27B767;  /* ciemniejsza zielen: obrysy, cienkie linie, hover */
+  --on-brand:      #FFFFFF;  /* tekst/ikony na tle --brand */
+
+  /* === Tekst (ink) === */
+  --ink:           #444444;  /* glowny tekst naglowkow i tresci */
+  --ink-muted:     #545454;  /* tekst drugorzedny / dlugie akapity, bullety */
+  --ink-soft:      #737373;  /* captiony, metki, jednostki */
+  --ink-contrast:  #000000;  /* mocny kontrast (oszczednie) */
+
+  /* === Powierzchnie === */
+  --paper:             #FFFFFF;  /* tlo slajdu i kart */
+  --surface-mint:      #A8E6C5;  /* mocny zielony blob/arch tla */
+  --surface-mint-soft: #DEF7EA;  /* subtelny zielony panel/kafel */
+  --surface-sand:      #F2EFE8;  /* ciepla kremowa powierzchnia (arch) */
+  --surface-cloud:     #F7F9FC;  /* chlodne prawie biale tlo pomocnicze */
+  --line:              #C4C9CF;  /* neutralne obrysy / ramki kart */
+  --line-soft:         #BFE6D2;  /* mietowy divider na tincie */
+
+  /* === Akcenty kategorii / danych === */
+  --accent-purple: #A038F6;  /* pigulki nawigacji, bullety, blob */
+  --accent-orange: #FF8600;  /* highlighty liczb, cieply akcent */
+  --accent-blue:   #5479F7;  /* alt tytul, serie wykresow, watek danych */
+
+  /* === Typografia === */
+  --font-display: 'Poppins', system-ui, sans-serif;  /* tytuly */
+  --font-body:    'Poppins', system-ui, sans-serif;  /* tresc */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fs-display: 88px;
+  --fs-h1:      53px;
+  --fs-h2:      39px;
+  --fs-eyebrow: 27px;
+  --fs-body-lg: 28px;
+  --fs-body:    24px;
+  --fs-caption: 18px;
+  --eyebrow-track: 0.16em;  /* letter-spacing dla eyebrow / wersalikow */
+
+  /* === Ksztalt === */
+  --radius-pill: 60px;
+  --radius-card: 18px;
+  --radius-sm:   8px;
+  --shadow-card: 0 10px 30px rgba(0,0,0,.08);
+  --shadow-soft: 0 4px 16px rgba(0,0,0,.06);
+
+  /* === Uklad / safe-area (z destylacji 16 slajdow) === */
+  --margin-x:      5.6%;  /* lewy/prawy margines tresci */
+  --margin-top:    3.4%;  /* gorny pas (logo) */
+  --margin-bottom: 4%;    /* dolna stopka */
+}
+
+/* ===========================================================================
+   SCENA / STAGE - sztywne 1920x1080 + skalowanie fit-to-window
+   =========================================================================== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--ink-contrast);overflow:hidden}
+body{
+  font-family:var(--font-body);
+  display:flex;align-items:center;justify-content:center;
+}
+.stage-wrap{
+  position:relative;
+  width:1920px;height:1080px;
+  transform-origin:top left;
+}
+.stage{
+  position:absolute;inset:0;
+  width:1920px;height:1080px;
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* ===========================================================================
+   DEKORACJA TLA - blob/arch ZA kartami (komponent 6: arch / organic / wash)
+   =========================================================================== */
+.bg-blob{position:absolute;z-index:0;pointer-events:none}
+/* arch: mietowa zaokraglona gora za rzedem kart KPI */
+.bg-arch{
+  left:50%;transform:translateX(-50%);
+  bottom:-40px;width:1560px;height:520px;
+  background:var(--surface-mint-soft);
+  border-radius:300px 300px 0 0;
+}
+/* organiczny mint blob - sygnatura wizualna, lewy gorny rog */
+.bg-organic{
+  left:-170px;top:-150px;width:440px;height:400px;
+  background:var(--surface-mint);
+  border-radius:45% 0 55% 50% / 50% 0 50% 55%;
+  opacity:.5;
+}
+/* miekki radialny wash w prawym gornym rogu */
+.bg-wash{
+  right:-220px;top:-200px;width:720px;height:720px;
+  background:radial-gradient(circle at 50% 50%,
+    color-mix(in srgb, var(--brand) 16%, transparent) 0%,
+    color-mix(in srgb, var(--brand) 6%, transparent) 42%,
+    transparent 68%);
+}
+
+/* ===========================================================================
+   LOGO ACTIVY - prawy gorny rog (komponent 4: stopka / logo lockup)
+   =========================================================================== */
+.logo-corner{
+  position:absolute;top:var(--margin-top);right:var(--margin-x);z-index:3;
+}
+.logo-corner img{display:block;height:62px;width:auto}
+
+/* ===========================================================================
+   STOPKA Z LOGO (komponent 4: .c-footer) - dolny pasek brand + meta
+   =========================================================================== */
+.c-footer{
+  position:absolute;left:var(--margin-x);right:var(--margin-x);
+  bottom:var(--margin-bottom);z-index:3;
+  display:flex;align-items:center;gap:20px;
+  padding-top:18px;border-top:1px solid var(--line-soft);
+  color:var(--ink-muted);font-size:var(--fs-caption);
+}
+.c-footer__logo img{display:block;height:30px;width:auto}
+.c-footer__spacer{flex:1}
+.c-footer__meta{color:var(--ink-soft);font-size:var(--fs-caption)}
+
+/* ===========================================================================
+   CONTENT - safe-area (margin-x boki, start tytulu pod gornym pasem logo)
+   =========================================================================== */
+.content{
+  position:absolute;z-index:2;
+  left:var(--margin-x);right:var(--margin-x);top:16%;
+}
+
+/* --- Naglowek sekcji (komponent 3: .c-section-head) --- */
+.c-section-head{max-width:1200px}
+.c-section-head__eyebrow{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:var(--fs-eyebrow);
+  color:var(--brand);
+  letter-spacing:var(--eyebrow-track);
+  line-height:1.1;text-transform:uppercase;
+}
+.c-section-head__title{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);
+  font-size:var(--fs-display);
+  color:var(--ink);
+  line-height:1.08;letter-spacing:-1px;margin-top:16px;
+}
+.c-section-head__title .accent{color:var(--brand)}
+
+/* ===========================================================================
+   RZAD 4 KART KPI (komponent 5: .c-kpi)
+   =========================================================================== */
+.kpi-row{
+  display:flex;gap:32px;
+  margin-top:88px;
+}
+.c-kpi{
+  flex:1;
+  background:var(--paper);
+  border-radius:var(--radius-card);
+  box-shadow:var(--shadow-card);
+  padding:42px 32px 40px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+}
+.c-kpi__value{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:78px;
+  color:var(--brand);line-height:1;letter-spacing:-2px;
+}
+.c-kpi__value small{
+  font-size:42px;font-weight:var(--fw-semibold);letter-spacing:-1px;
+}
+.c-kpi__label{
+  font-family:var(--font-body);font-weight:var(--fw-regular);
+  color:var(--ink-muted);font-size:var(--fs-body);
+  margin-top:18px;line-height:1.32;max-width:320px;
+}
+/* akcenty liczb wg roli koloru danych - zielen dominuje, reszta to akcenty KPI */
+.c-kpi--orange .c-kpi__value{color:var(--accent-orange)}
+.c-kpi--blue   .c-kpi__value{color:var(--accent-blue)}
+.c-kpi--purple .c-kpi__value{color:var(--accent-purple)}
+</style>
+</head>
+<body>
+
+<div class="stage-wrap" id="stageWrap">
+  <div class="stage">
+
+    <!-- DEKORACJA TLA (blob/arch ZA kartami) -->
+    <div class="bg-blob bg-organic"></div>
+    <div class="bg-blob bg-wash"></div>
+    <div class="bg-blob bg-arch"></div>
+
+    <!-- LOGO ACTIVY - prawy gorny rog -->
+    <div class="logo-corner">
+      <img src="assets/image7.png" alt="Activy">
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- Naglowek sekcji: eyebrow + h1 (display) -->
+      <div class="c-section-head">
+        <div class="c-section-head__eyebrow">Activy w liczbach</div>
+        <h1 class="c-section-head__title">Sport, ktory <span class="accent">napedza firmy</span></h1>
+      </div>
+
+      <!-- 4 karty KPI -->
+      <div class="kpi-row">
+
+        <div class="c-kpi">
+          <div class="c-kpi__value">400<small>+</small></div>
+          <div class="c-kpi__label">firm postawilo na ruch w zespole z Activy</div>
+        </div>
+
+        <div class="c-kpi c-kpi--blue">
+          <div class="c-kpi__value"><small>od</small> 2018</div>
+          <div class="c-kpi__label">rozwijamy platforme i wyzwania sportowe dla firm</div>
+        </div>
+
+        <div class="c-kpi c-kpi--orange">
+          <div class="c-kpi__value">setki <small>tysiecy</small></div>
+          <div class="c-kpi__label">uzytkownikow w aktywnych wyzwaniach</div>
+        </div>
+
+        <div class="c-kpi c-kpi--purple">
+          <div class="c-kpi__value">4.8<small>/5</small></div>
+          <div class="c-kpi__label">srednia ocena akcji od uczestnikow</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- STOPKA Z LOGO -->
+    <div class="c-footer">
+      <span class="c-footer__logo"><img src="assets/image7.png" alt="Activy"></span>
+      <span class="c-footer__spacer"></span>
+      <span class="c-footer__meta">activy.app &middot; Wyzwanie sportowe dla firm</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* fit-to-window: skaluje sztywna scene 1920x1080 do okna, zachowujac proporcje */
+(function () {
+  var BASE_W = 1920, BASE_H = 1080;
+  var wrap = document.getElementById('stageWrap');
+  function fit() {
+    var s = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+    wrap.style.transform = 'scale(' + s + ')';
+    var offX = (window.innerWidth - BASE_W * s) / 2;
+    var offY = (window.innerHeight - BASE_H * s) / 2;
+    wrap.style.position = 'absolute';
+    wrap.style.left = offX + 'px';
+    wrap.style.top = offY + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+
+</body>
+</html>

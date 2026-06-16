@@ -2,11 +2,23 @@
 
 Skill dla kursantow AI Builder Camp, ktory prowadzi przez **dostosowanie skilla [frontend-slides](https://github.com/zarazhangrui/frontend-slides) do Twojej wlasnej prezentacji**.
 
-Glowny use case: **masz firmowy PowerPoint, nie lubisz w nim pracowac - robisz z niego wierny, edytowalny HTML**, ktory wyglada tak samo, a powstaje szybciej i moze miec zywe elementy.
+Glowny use case: **masz firmowy PowerPoint, nie lubisz w nim pracowac - robisz z niego wierny, edytowalny HTML**, ktory wyglada tak samo, a powstaje szybciej i moze miec zywe elementy. A potem **z tej samej prezki wyciagasz design system i robisz KOLEJNE, nowe slajdy z AI - juz bez PowerPointa.**
 
-## Dwa tryby
+## Pelny luk wartosci
 
-- **A. Wierna kopia PowerPointa** (najwazniejszy). Wyciaga prawdziwe grafiki z `.pptx`, odtwarza uklad i ksztalty, i iteruje porownujac screenshoty z Twoim wzorcem, az sie zgadza. Pętla "loop + goal" z obiektywna bramka.
+```
+Twoj firmowy .pptx
+   -> A. Wierna kopia w HTML        (Twoja prezka, edytowalna, lekka)
+   -> Faza 3. Destyluj design system (paleta + fonty + skala + loga + komponenty)
+   -> C. Nowe slajdy z AI           (10. i 50. slajd gadajac z agentem, on-brand)
+```
+
+Sedno: nie dostajesz tylko jednorazowej kopii. Dostajesz **reuzywalny system**, ktorym produkujesz dowolne nowe slajdy wygladajace jak z Twojej firmowej prezki.
+
+## Trzy tryby
+
+- **A. Wierna kopia PowerPointa** (najwazniejszy). Wyciaga prawdziwe grafiki z `.pptx`, odtwarza uklad i ksztalty, i iteruje porownujac screenshoty z Twoim wzorcem, az sie zgadza. Petla "loop + goal" z obiektywna bramka.
+- **C. Nowy slajd z design systemu.** Po Trybie A `distill-ds.py` destyluje z prezki palete, fonty, skale typografii i loga do `_ds/`. Potem mowisz agentowi CO ma byc na slajdzie - on uzywa TWOICH tokenow i komponentow, nie generycznych.
 - **B. Dopasowanie do marki** bez konkretnego pliku: przez `design.md`, repo z design systemem, strone www albo logo + kolory.
 
 ## Instalacja (jedna linia)
@@ -39,18 +51,24 @@ Dlaczego Ty eksportujesz PNG, a nie my renderujemy: to **prawdziwy render PowerP
 
 ## Sprawdzone na realnym decku
 
-Metoda zwalidowana na trudnej, zlozonej prezentacji (KIRCHHOFF Automotive x Activy): 3 slajdy odtworzone z prawdziwych assetow, checklista 5/5 na kazdym. Pelny przepis (ekstrakcja -> uklad -> montaz -> petla) siedzi w `SKILL.md`.
+Metoda zwalidowana na trudnej, zlozonej prezentacji B2B (marka Activy, 16 slajdow):
+- **Tryb A:** 7 slajdow odtworzonych z prawdziwych assetow, checklista 5/5 na kazdym.
+- **Faza 3 + Tryb C:** z prezki zdestylowano design system (paleta z fill/text, Poppins ze skala typografii, marginesy/siatka, 6 powtarzalnych logo, 13 komponentow), a z niego zlozono **3 zupelnie nowe slajdy** - kazdy przechodzi var-lint (wszystkie `var()` rozwiazane) i jest on-brand.
+
+Pelny worked example (destylat + 3 nowe slajdy + rendery) jest w [`examples/przyklad-destylacji/`](examples/przyklad-destylacji/). Pelny przepis siedzi w `SKILL.md`.
 
 ## Pliki
 
 | Plik | Co |
 | --- | --- |
-| `SKILL.md` | Przewodnik (czyta go Claude Code) - oba tryby krok po kroku. |
+| `SKILL.md` | Przewodnik (czyta go Claude Code) - trzy tryby krok po kroku. |
 | `scripts/extract-assets.sh` | Wszystkie grafiki z .pptx do folderu (pptx to zip). |
-| `scripts/dump-layout.py` | Dokladny uklad slajdow (pozycje %, tekst, font, obraz) -> JSON. |
+| `scripts/dump-layout.py` | Dokladny uklad slajdow (pozycje %, tekst, font, kolor wypelnienia/obrysu, obraz) -> JSON. |
+| `scripts/distill-ds.py` | Destyluje design system (paleta, fonty, skala, loga) z layoutow -> `_ds/tokens.json` + `_ds/design-system.md`. |
 | `scripts/score.sh` + `shot.mjs` + `ssim.py` | Render slajdu + obiektywny SSIM vs wzorzec. |
 | `scripts/setup.sh` | Instalacja zaleznosci trybu A. |
 | `templates/brand-block.md` | Szablon "design.md mini" do wypelnienia (tryb B). |
+| `templates/components.html` | Biblioteka komponentow marki (pigulka, karta, KPI, stopka) na zmiennych `:root` (tryb C). |
 
 ## Ograniczenia
 

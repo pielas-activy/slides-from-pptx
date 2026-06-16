@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zacznij wyzwanie sportowe - Activy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+/* ===========================================================================
+   :ROOT - KANONICZNE tokeny marki Activy (wklejone DOSLOWNIE z _ds/root.css)
+   Od tego momentu wylacznie var(--*), zero hardkodowanych hexow w tresci.
+   =========================================================================== */
+:root{
+  /* === Rdzen marki === */
+  --brand:         #26C16F;  /* glowny akcent: eyebrow, tytuly, CTA, pigulka, highlight */
+  --brand-strong:  #27B767;  /* ciemniejsza zielen: obrysy, cienkie linie, hover */
+  --on-brand:      #FFFFFF;  /* tekst/ikony na tle --brand */
+
+  /* === Tekst (ink) === */
+  --ink:           #444444;  /* glowny tekst naglowkow i tresci */
+  --ink-muted:     #545454;  /* tekst drugorzedny / dlugie akapity, bullety */
+  --ink-soft:      #737373;  /* captiony, metki, jednostki */
+  --ink-contrast:  #000000;  /* mocny kontrast (oszczednie) */
+
+  /* === Powierzchnie === */
+  --paper:             #FFFFFF;  /* tlo slajdu i kart */
+  --surface-mint:      #A8E6C5;  /* mocny zielony blob/arch tla */
+  --surface-mint-soft: #DEF7EA;  /* subtelny zielony panel/kafel */
+  --surface-sand:      #F2EFE8;  /* ciepla kremowa powierzchnia (arch) */
+  --surface-cloud:     #F7F9FC;  /* chlodne prawie biale tlo pomocnicze */
+  --line:              #C4C9CF;  /* neutralne obrysy / ramki kart */
+  --line-soft:         #BFE6D2;  /* mietowy divider na tincie */
+
+  /* === Akcenty kategorii / danych === */
+  --accent-purple: #A038F6;  /* pigulki nawigacji, bullety, blob */
+  --accent-orange: #FF8600;  /* highlighty liczb, cieply akcent */
+  --accent-blue:   #5479F7;  /* alt tytul, serie wykresow, watek danych */
+
+  /* === Typografia === */
+  --font-display: 'Poppins', system-ui, sans-serif;  /* tytuly */
+  --font-body:    'Poppins', system-ui, sans-serif;  /* tresc */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fs-display: 88px;
+  --fs-h1:      53px;
+  --fs-h2:      39px;
+  --fs-eyebrow: 27px;
+  --fs-body-lg: 28px;
+  --fs-body:    24px;
+  --fs-caption: 18px;
+  --eyebrow-track: 0.16em;  /* letter-spacing dla eyebrow / wersalikow */
+
+  /* === Ksztalt === */
+  --radius-pill: 60px;
+  --radius-card: 18px;
+  --radius-sm:   8px;
+  --shadow-card: 0 10px 30px rgba(0,0,0,.08);
+  --shadow-soft: 0 4px 16px rgba(0,0,0,.06);
+
+  /* === Uklad / safe-area (z destylacji 16 slajdow) === */
+  --margin-x:      5.6%;  /* lewy/prawy margines tresci */
+  --margin-top:    3.4%;  /* gorny pas (logo) */
+  --margin-bottom: 4%;    /* dolna stopka */
+}
+
+/* ===========================================================================
+   SCENA / STAGE - sztywne 1920x1080 + skalowanie fit-to-window
+   =========================================================================== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#1c1c1c;overflow:hidden}
+body{
+  font-family:var(--font-body);
+  display:flex;align-items:center;justify-content:center;
+}
+.stage-wrap{
+  position:relative;
+  width:1920px;height:1080px;
+  transform-origin:top left;
+}
+.stage{
+  position:absolute;inset:0;
+  width:1920px;height:1080px;
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* ===========================================================================
+   DEKORACJA TLA - bloby ZA trescia (KOMPONENT 6: arch / organic / wash)
+   markup/CSS skopiowane z components.html, polozenie inline na .stage
+   =========================================================================== */
+.c-blob{position:absolute;z-index:0;pointer-events:none}
+/* arch: zaokraglona gora (s6 green arch) - sygnatura wizualna, dol sceny */
+.c-blob--arch{background:var(--surface-mint-soft);border-radius:240px 240px 0 0}
+/* organiczny zaokraglony ksztalt (s1) */
+.c-blob--organic{
+  background:var(--surface-mint);
+  border-radius:45% 0 0 45% / 55% 0 0 55%;
+}
+/* delikatny radialny wash (s4) */
+.c-blob--wash{
+  background:radial-gradient(ellipse at 60% 60%,
+    color-mix(in srgb, var(--brand) 16%, transparent) 0%,
+    color-mix(in srgb, var(--brand) 6%, transparent) 38%,
+    transparent 66%);
+}
+
+/* ===========================================================================
+   LOGO ACTIVY - prawy gorny rog (KOMPONENT 4 - logo lockup w rogu)
+   top przez --margin-top, prawy odstep przez --margin-x
+   =========================================================================== */
+.logo-corner{
+  position:absolute;z-index:3;
+  top:var(--margin-top);
+  right:var(--margin-x);
+}
+.logo-corner img{display:block;height:64px;width:auto}
+
+/* ===========================================================================
+   CONTENT - kolumna tresci wycentrowana w safe-area (--margin-x)
+   =========================================================================== */
+.content{
+  position:absolute;z-index:2;
+  left:var(--margin-x);
+  right:var(--margin-x);
+  top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+
+/* --- NAGLOWEK SEKCJI (KOMPONENT 3): eyebrow -> tytul --fs-display --- */
+.c-section-head{max-width:1500px}
+.c-section-head__eyebrow{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:var(--fs-eyebrow);
+  color:var(--brand);
+  letter-spacing:var(--eyebrow-track);
+  line-height:1.1;text-transform:uppercase;
+}
+.c-section-head__title{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:var(--fs-display);
+  color:var(--ink);
+  line-height:1.06;letter-spacing:-1px;margin-top:18px;
+}
+.c-section-head__title .accent{color:var(--brand)}
+
+/* --- RZAD PIGULEK-KATEGORII (KOMPONENT 1: c-pill) --- */
+.pill-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:18px;flex-wrap:wrap;
+  margin-top:42px;
+}
+.c-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:43px;padding:0 20px;
+  background:var(--accent-purple);
+  color:var(--on-brand);
+  border-radius:22px;
+  font-family:var(--font-display);font-weight:700;font-size:19px;
+  letter-spacing:0.3px;white-space:nowrap;
+}
+.c-pill--brand{background:var(--brand)}        /* wariant w kolorze marki */
+.c-pill--outline{                               /* wariant obrysowy */
+  background:transparent;color:var(--brand);
+  box-shadow:inset 0 0 0 2px var(--brand);
+}
+
+/* --- KROTKI OPIS (body) --- */
+.cta-desc{
+  font-family:var(--font-body);font-weight:var(--fw-regular);
+  font-size:var(--fs-body-lg);
+  color:var(--ink-muted);
+  line-height:1.45;margin-top:38px;max-width:1080px;
+}
+
+/* --- PIGULKA CTA na tle --brand (KOMPONENT 1: c-pill, wariant brand, powiekszony) --- */
+.cta-action{margin-top:46px}
+.c-pill--cta{
+  height:auto;padding:24px 56px;
+  border-radius:var(--radius-pill);
+  font-size:30px;letter-spacing:0.4px;
+  box-shadow:var(--shadow-card);
+}
+
+/* ===========================================================================
+   STOPKA Z LOGO (KOMPONENT 4: c-footer) - logo Activy + meta na dole
+   left/right przez --margin-x, bottom przez --margin-bottom
+   =========================================================================== */
+.c-footer{
+  position:absolute;z-index:3;
+  left:var(--margin-x);
+  right:var(--margin-x);
+  bottom:var(--margin-bottom);
+  display:flex;align-items:center;gap:20px;
+  padding-top:18px;border-top:1px solid var(--line-soft);
+  color:var(--ink-muted);font-size:14px;
+}
+.c-footer__logo img{display:block;height:30px;width:auto}
+.c-footer__spacer{flex:1}
+.c-footer__meta{color:var(--ink-soft);font-size:var(--fs-caption)}
+</style>
+</head>
+<body>
+
+<div class="stage-wrap" id="stageWrap">
+  <div class="stage">
+
+    <!-- DEKORACJA TLA (za trescia, KOMPONENT 6) -->
+    <div class="c-blob c-blob--organic" style="left:-170px;top:-150px;width:420px;height:380px;opacity:.5"></div>
+    <div class="c-blob c-blob--arch"    style="left:50%;transform:translateX(-50%);bottom:-40px;width:1560px;height:300px;opacity:.75"></div>
+    <div class="c-blob c-blob--wash"    style="right:-180px;bottom:-220px;width:820px;height:820px"></div>
+
+    <!-- LOGO ACTIVY - prawy gorny rog (assets/image7.png) -->
+    <div class="logo-corner">
+      <img src="assets/image7.png" alt="Activy">
+    </div>
+
+    <!-- CONTENT - wycentrowany blok CTA -->
+    <div class="content">
+
+      <!-- KOMPONENT 3: naglowek sekcji (eyebrow -> tytul --fs-display) -->
+      <div class="c-section-head">
+        <div class="c-section-head__eyebrow">Gotowi na ruch w firmie?</div>
+        <h1 class="c-section-head__title">Zacznij <span class="accent">wyzwanie sportowe</span></h1>
+      </div>
+
+      <!-- KOMPONENT 1: rzad pigulek-kategorii -->
+      <div class="pill-row">
+        <span class="c-pill c-pill--brand">INTEGRACJA</span>
+        <span class="c-pill c-pill--outline">ZDROWIE</span>
+        <span class="c-pill">KULTURA ORG.</span>
+        <span class="c-pill c-pill--outline">ESG</span>
+      </div>
+
+      <!-- Krotki opis (body) -->
+      <p class="cta-desc">Jedno wyzwanie laczy cala organizacje - integruje zespoly, wspiera zdrowie i kulture firmy, a przy okazji realizuje cele ESG. Wlaczenie i prowadzenie akcji bierzemy na siebie.</p>
+
+      <!-- KOMPONENT 1: pigulka CTA na tle --brand -->
+      <div class="cta-action">
+        <span class="c-pill c-pill--brand c-pill--cta">Umow rozmowe</span>
+      </div>
+
+    </div>
+
+    <!-- KOMPONENT 4: stopka z logo Activy -->
+    <div class="c-footer">
+      <span class="c-footer__logo"><img src="assets/image7.png" alt="Activy"></span>
+      <span class="c-footer__spacer"></span>
+      <span class="c-footer__meta">activy.app &middot; Wyzwanie sportowe dla firm</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* fit-to-window: skaluje sztywna scene 1920x1080 do okna, zachowujac proporcje */
+(function () {
+  var BASE_W = 1920, BASE_H = 1080;
+  var wrap = document.getElementById('stageWrap');
+  function fit() {
+    var s = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+    wrap.style.transform = 'scale(' + s + ')';
+    var offX = (window.innerWidth - BASE_W * s) / 2;
+    var offY = (window.innerHeight - BASE_H * s) / 2;
+    wrap.style.left = offX + 'px';
+    wrap.style.top = offY + 'px';
+    wrap.style.position = 'absolute';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+
+</body>
+</html>

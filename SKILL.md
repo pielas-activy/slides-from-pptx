@@ -1,6 +1,6 @@
 ---
 name: slides-from-pptx
-description: Prowadzi uzytkownika przez dostosowanie skilla frontend-slides do JEGO WLASNEJ prezentacji. Glowny tryb: wierne odwzorowanie firmowego PowerPointa (.pptx) jako edytowalny HTML - wyciaga prawdziwe assety z pliku, odtwarza uklad i ksztalty, i iteruje z porownaniem screenshotow (SSIM) az zgadza sie z wzorcem. Drugi tryb: dopasowanie do marki przez design.md / repo / strone www / logo. Uzywaj gdy user mowi: "zrob z mojego PowerPointa HTML", "wierne odwzorowanie prezentacji", "moja prezka jako kod", "dopasuj slajdy do mojej marki", "pptx na html", "slides from pptx", "/slides-from-pptx". Wspolpracuje ze skillem frontend-slides (oryginalnym), nie zastepuje go.
+description: Prowadzi uzytkownika przez dostosowanie skilla frontend-slides do JEGO WLASNEJ prezentacji. Glowny tryb: wierne odwzorowanie firmowego PowerPointa (.pptx) jako edytowalny HTML - wyciaga prawdziwe assety z pliku, odtwarza uklad i ksztalty, i iteruje z porownaniem screenshotow (SSIM) az zgadza sie z wzorcem. Potem DESTYLUJE z prezki design system (paleta, fonty, skala typografii, loga, komponenty) do reuzywalnego folderu, dzieki czemu user robi KOLEJNE, nowe slajdy z AI zamiast w PowerPoincie. Drugi tryb: dopasowanie do marki przez design.md / repo / strone www / logo. Uzywaj gdy user mowi: "zrob z mojego PowerPointa HTML", "wierne odwzorowanie prezentacji", "moja prezka jako kod", "wyciagnij design system z mojej prezki", "zrob nowy slajd w stylu mojej firmy", "dopasuj slajdy do mojej marki", "pptx na html", "slides from pptx", "/slides-from-pptx". Wspolpracuje ze skillem frontend-slides (oryginalnym), nie zastepuje go.
 ---
 
 # slides-from-pptx (wierna prezka)
@@ -19,7 +19,8 @@ Ten skill steruje oryginalnym skillem [`frontend-slides`](https://github.com/zar
 | --- | --- |
 | `setup.sh` | Instaluje zaleznosci trybu wiernej kopii (python-pptx, playwright, scikit-image). Raz. |
 | `extract-assets.sh <pptx> <folder>` | Wyciaga WSZYSTKIE grafiki z .pptx do folderu (pptx to zip). |
-| `dump-layout.py <pptx> <folder>` | Zrzuca dokladny uklad kazdego slajdu (pozycje %, tekst, font, kolor, obraz) do `layout-N.json`. |
+| `dump-layout.py <pptx> <folder>` | Zrzuca dokladny uklad kazdego slajdu (pozycje %, tekst, font, kolor tekstu, kolor wypelnienia/gradientu/obrysu, obraz) do `layout-N.json`. |
+| `distill-ds.py <folder-z-layoutami> [out]` | DESTYLUJE design system: czyta `layout-*.json` i agreguje palete, fonty, skale typografii, powtarzalne loga -> `_ds/tokens.json` + `_ds/design-system.md`. To zamienia jednorazowa kopie w reuzywalny system do nowych slajdow. |
 | `score.sh <html> <wzorzec.png> <render.png> [--structure]` | Renderuje slajd HTML i liczy SSIM vs wzorzec. |
 
 ---
@@ -31,8 +32,11 @@ Zapytaj uzytkownika (uzyj natywnego UI pytan, jesli jest):
 **"Co chcesz zrobic?"**
 - **A) Mam gotowy PowerPoint i chce go wiernie odtworzyc w HTML** (najczestszy przypadek)
 - **B) Chce robic nowe prezki w stylu mojej marki** (mam logo / strone / design system, nie konkretny plik do skopiowania)
+- **C) Mam juz przerobiona prezke i chce robic KOLEJNE, nowe slajdy z AI** (po Trybie A)
 
-Tryb A -> sekcja "Tryb A". Tryb B -> sekcja "Tryb B".
+Tryb A -> sekcja "Tryb A". Tryb B -> sekcja "Tryb B". Tryb C -> sekcja "Tryb C".
+
+**Pelny luk wartosci (do tego dazymy):** Tryb A (wierna kopia pptx) -> **Faza 3: Destyluj** (wyciagnij design system z prezki) -> Tryb C (rob dowolne nowe slajdy gadajac z AI, bez PowerPointa). User dostaje nie tylko kopie swojej prezki w HTML, ale **reuzywalny system** do produkowania kolejnych slajdow.
 
 ---
 
@@ -110,6 +114,62 @@ Iteruj kazdy slajd:
 
 ### A6. Dostawa
 Samodzielny plik `.html` per slajd (albo jeden plik z wieloma `.slide`, wg konwencji frontend-slides). To jego, offline, edytowalny, w git.
+
+---
+
+## Faza 3: Destyluj design system (po Trybie A - to jest druga polowa wartosci)
+
+Po wiernym odtworzeniu prezki user ma kupe plikow HTML. Ale prawdziwa wartosc to **moc robienia KOLEJNYCH slajdow z AI zamiast w PowerPoincie**. Do tego destylujemy z prezki jego design system - raz.
+
+### F3.1. Wygeneruj tokeny (deterministycznie)
+Masz juz `layout-*.json` z A3. Odpal:
+```
+python3 scripts/distill-ds.py "robocze" "robocze"
+```
+Powstaje `robocze/_ds/`:
+- **`tokens.json`** - maszynowo: paleta (kolory wg czestosci, z fill/text/grad/line), fonty + wagi, skala typografii (px + rola), powtarzalne assety (= loga).
+- **`design-system.md`** - czytelny szkic z gotowym blokiem `:root`.
+
+`distill-ds.py` daje TWARDE liczby (wyciagniete z plikow), ale **role zgaduje heurystyka** (najczestszy chromatyczny kolor = primary itd.).
+
+### F3.2. Dopracuj semantyke (agent + oczy)
+Przejrzyj `tokens.json` i 2-3 zbudowane slajdy, i dopisz/popraw w `design-system.md`:
+- **Nazwy rol palety** - ktory kolor to akcent CTA, ktory to kategorie, ink, paper (potwierdz patrzac na slajdy, nie ufaj samej heurystyce).
+- **Komponenty marki** - wyciagnij powtarzalne wzorce z gotowych slajdow do `templates/components.html` (pigulka-kategoria, karta, naglowek-sekcji, stopka z logo, KPI/liczba). Kazdy komponent uzywa `var(--brand)` itd., NIE hardcodowanych hexow - dzieki temu dziala z dowolnym `:root`.
+- **Loga** - skopiuj powtarzalne assety (z `tokens.json -> assets.recurring`) do `assets/` obok nowych slajdow.
+
+Wynik Fazy 3 = folder, ktory wystarcza do robienia nowych slajdow bez oryginalnego pptx:
+```
+_ds/design-system.md     # tokeny + :root + jak uzywac
+_ds/tokens.json          # maszynowo
+templates/components.html # biblioteka klockow
+assets/                  # loga marki
+```
+
+---
+
+## Tryb C: Nowy slajd z design systemu (bez PowerPointa)
+
+Gdy user ma juz design system z Fazy 3 (albo z Trybu B) i chce zrobic NOWY slajd, ktorego nie bylo w oryginale.
+
+1. **Wczytaj kontekst:** przeczytaj `_ds/design-system.md` (paleta, typografia, `:root`) i `templates/components.html` (klocki).
+2. **Zapytaj o tresc slajdu:** co ma byc (tytul, punkty, liczby, CTA?). To jedyne czego brakuje - reszta jest w systemie.
+3. **Zloz slajd:**
+   - Boilerplate stalego stage 1920x1080 + skrypt skalujacy (jak w Trybie A / w design-system.md).
+   - Wklej blok `:root` z `design-system.md`. Import fontu (np. Poppins z Google Fonts).
+   - **Kolory WYLACZNIE z palety** (`var(--brand)`, `var(--accent-*)`, `var(--ink)`, `var(--paper)`). Zero obcych hexow - to jest gwarancja on-brand.
+   - Skladaj z **komponentow** z `components.html`, nie generycznych divow.
+   - Logo marki w stopce z `assets/`.
+   - Typografia wg skali (display na tytul, body na opis).
+4. **Sprawdz on-brand (bramka):**
+   - kazdy kolor z palety? (szukaj hardcodowanych hexow spoza `:root` - to blad),
+   - font i rozmiary ze skali?,
+   - uzyte komponenty marki, nie generyczne?,
+   - logo w stopce?,
+   - technicznie OK (stage + skalowanie, brak nakladek).
+5. **Iteruj** jak w Trybie A, ale wzorcem nie jest konkretny slajd - jest **design system**. Renderuj (`shot.mjs`), ogladaj, poprawiaj pod spojnosc z systemem.
+
+Tak user robi 10. i 50. slajd gadajac z AI, a kazdy wyglada jak z jego firmowej prezki.
 
 ---
 

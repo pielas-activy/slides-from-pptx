@@ -1,0 +1,53 @@
+:root{
+  /* === Rdzen marki === */
+  --brand:         #26C16F;  /* glowny akcent: eyebrow, tytuly, CTA, pigulka, highlight */
+  --brand-strong:  #27B767;  /* ciemniejsza zielen: obrysy, cienkie linie, hover */
+  --on-brand:      #FFFFFF;  /* tekst/ikony na tle --brand */
+
+  /* === Tekst (ink) === */
+  --ink:           #444444;  /* glowny tekst naglowkow i tresci */
+  --ink-muted:     #545454;  /* tekst drugorzedny / dlugie akapity, bullety */
+  --ink-soft:      #737373;  /* captiony, metki, jednostki */
+  --ink-contrast:  #000000;  /* mocny kontrast (oszczednie) */
+
+  /* === Powierzchnie === */
+  --paper:             #FFFFFF;  /* tlo slajdu i kart */
+  --surface-mint:      #A8E6C5;  /* mocny zielony blob/arch tla */
+  --surface-mint-soft: #DEF7EA;  /* subtelny zielony panel/kafel */
+  --surface-sand:      #F2EFE8;  /* ciepla kremowa powierzchnia (arch) */
+  --surface-cloud:     #F7F9FC;  /* chlodne prawie biale tlo pomocnicze */
+  --line:              #C4C9CF;  /* neutralne obrysy / ramki kart */
+  --line-soft:         #BFE6D2;  /* mietowy divider na tincie */
+
+  /* === Akcenty kategorii / danych === */
+  --accent-purple: #A038F6;  /* pigulki nawigacji, bullety, blob */
+  --accent-orange: #FF8600;  /* highlighty liczb, cieply akcent */
+  --accent-blue:   #5479F7;  /* alt tytul, serie wykresow, watek danych */
+
+  /* === Typografia === */
+  --font-display: 'Poppins', system-ui, sans-serif;  /* tytuly */
+  --font-body:    'Poppins', system-ui, sans-serif;  /* tresc */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fs-display: 88px;
+  --fs-h1:      53px;
+  --fs-h2:      39px;
+  --fs-eyebrow: 27px;
+  --fs-body-lg: 28px;
+  --fs-body:    24px;
+  --fs-caption: 18px;
+  --eyebrow-track: 0.16em;  /* letter-spacing dla eyebrow / wersalikow */
+
+  /* === Ksztalt === */
+  --radius-pill: 60px;
+  --radius-card: 18px;
+  --radius-sm:   8px;
+  --shadow-card: 0 10px 30px rgba(0,0,0,.08);
+  --shadow-soft: 0 4px 16px rgba(0,0,0,.06);
+
+  /* === Uklad / safe-area (z destylacji 16 slajdow) === */
+  --margin-x:      5.6%;  /* lewy/prawy margines tresci */
+  --margin-top:    3.4%;  /* gorny pas (logo) */
+  --margin-bottom: 4%;    /* dolna stopka */
+}

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jak to dziala w 3 krokach - Activy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+/* ===========================================================================
+   KANONICZNY :ROOT - wklejony DOSLOWNIE z _ds/root.css (jedyne zrodlo prawdy)
+   =========================================================================== */
+:root{
+  /* === Rdzen marki === */
+  --brand:         #26C16F;  /* glowny akcent: eyebrow, tytuly, CTA, pigulka, highlight */
+  --brand-strong:  #27B767;  /* ciemniejsza zielen: obrysy, cienkie linie, hover */
+  --on-brand:      #FFFFFF;  /* tekst/ikony na tle --brand */
+
+  /* === Tekst (ink) === */
+  --ink:           #444444;  /* glowny tekst naglowkow i tresci */
+  --ink-muted:     #545454;  /* tekst drugorzedny / dlugie akapity, bullety */
+  --ink-soft:      #737373;  /* captiony, metki, jednostki */
+  --ink-contrast:  #000000;  /* mocny kontrast (oszczednie) */
+
+  /* === Powierzchnie === */
+  --paper:             #FFFFFF;  /* tlo slajdu i kart */
+  --surface-mint:      #A8E6C5;  /* mocny zielony blob/arch tla */
+  --surface-mint-soft: #DEF7EA;  /* subtelny zielony panel/kafel */
+  --surface-sand:      #F2EFE8;  /* ciepla kremowa powierzchnia (arch) */
+  --surface-cloud:     #F7F9FC;  /* chlodne prawie biale tlo pomocnicze */
+  --line:              #C4C9CF;  /* neutralne obrysy / ramki kart */
+  --line-soft:         #BFE6D2;  /* mietowy divider na tincie */
+
+  /* === Akcenty kategorii / danych === */
+  --accent-purple: #A038F6;  /* pigulki nawigacji, bullety, blob */
+  --accent-orange: #FF8600;  /* highlighty liczb, cieply akcent */
+  --accent-blue:   #5479F7;  /* alt tytul, serie wykresow, watek danych */
+
+  /* === Typografia === */
+  --font-display: 'Poppins', system-ui, sans-serif;  /* tytuly */
+  --font-body:    'Poppins', system-ui, sans-serif;  /* tresc */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fs-display: 88px;
+  --fs-h1:      53px;
+  --fs-h2:      39px;
+  --fs-eyebrow: 27px;
+  --fs-body-lg: 28px;
+  --fs-body:    24px;
+  --fs-caption: 18px;
+  --eyebrow-track: 0.16em;  /* letter-spacing dla eyebrow / wersalikow */
+
+  /* === Ksztalt === */
+  --radius-pill: 60px;
+  --radius-card: 18px;
+  --radius-sm:   8px;
+  --shadow-card: 0 10px 30px rgba(0,0,0,.08);
+  --shadow-soft: 0 4px 16px rgba(0,0,0,.06);
+
+  /* === Uklad / safe-area (z destylacji 16 slajdow) === */
+  --margin-x:      5.6%;  /* lewy/prawy margines tresci */
+  --margin-top:    3.4%;  /* gorny pas (logo) */
+  --margin-bottom: 4%;    /* dolna stopka */
+}
+
+/* ===========================================================================
+   SCENA / STAGE - sztywne 1920x1080 + skalowanie fit-to-window
+   =========================================================================== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--ink-contrast);overflow:hidden}
+body{
+  font-family:var(--font-body);
+  display:flex;align-items:center;justify-content:center;
+}
+.stage-wrap{
+  position:absolute;
+  width:1920px;height:1080px;
+  transform-origin:top left;
+}
+.stage{
+  position:absolute;inset:0;
+  width:1920px;height:1080px;
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* ===========================================================================
+   DEKORACJA TLA - bloby ZA trescia (komponent 6: organic / arch / wash)
+   Klasy skopiowane z components.html (.c-blob*), polozenie inline.
+   =========================================================================== */
+.c-blob{position:absolute;z-index:0;pointer-events:none}
+.c-blob--organic{
+  background:var(--surface-mint);
+  border-radius:45% 0 0 45% / 55% 0 0 55%;
+}
+.c-blob--arch{background:var(--surface-mint);border-radius:240px 240px 0 0}
+.c-blob--wash{
+  background:radial-gradient(ellipse at 60% 60%,
+    color-mix(in srgb, var(--brand) 16%, transparent) 0%,
+    color-mix(in srgb, var(--brand) 6%, transparent) 38%,
+    transparent 66%);
+}
+
+/* ===========================================================================
+   LOGO ACTIVY - prawy gorny rog, ~9% szer., top var(--margin-top)
+   (sekcja "Stopka / logo" + manifest assetow: assets/image7.png)
+   =========================================================================== */
+.logo-activy{
+  position:absolute;z-index:3;
+  top:var(--margin-top);right:var(--margin-x);
+  width:9%;
+}
+.logo-activy img{display:block;width:100%;height:auto}
+
+/* ===========================================================================
+   CONTENT - safe-area: marginesy przez var(--margin-x)/var(--margin-top)
+   =========================================================================== */
+.content{
+  position:absolute;z-index:2;
+  left:var(--margin-x);right:var(--margin-x);
+  top:var(--margin-top);bottom:var(--margin-bottom);
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+/* --- KOMPONENT 3: NAGLOWEK-SEKCJI (skopiowany z components.html) --- */
+.c-section-head{max-width:1180px}
+.c-section-head__eyebrow{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:var(--fs-eyebrow);
+  color:var(--brand);
+  letter-spacing:var(--eyebrow-track);
+  line-height:1.1;text-transform:uppercase;
+}
+/* tytul okladki sekcji - skala --fs-display (brief: duzy tytul) */
+.c-section-head__title{
+  font-family:var(--font-display);font-weight:var(--fw-bold);
+  font-size:var(--fs-display);
+  color:var(--ink);
+  line-height:1.06;letter-spacing:-2px;margin-top:18px;
+}
+.c-section-head__title .accent{color:var(--brand)}
+
+/* --- KOMPONENT 11: PROCES 1-2-3 (skopiowany z components.html) --- */
+.c-steps{display:flex;gap:48px;flex-wrap:nowrap;margin-top:64px}
+.c-steps__item{flex:1;min-width:200px}
+.c-steps__num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:96px;height:96px;border-radius:50%;
+  background:var(--brand);color:var(--on-brand);
+  font-family:var(--font-display);font-weight:var(--fw-bold);font-size:48px;
+  margin-bottom:28px;
+}
+.c-steps__title{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:var(--fs-h2);
+  color:var(--ink);margin-bottom:14px;line-height:1.15;
+}
+.c-steps__body{
+  font-family:var(--font-body);font-weight:var(--fw-regular);
+  color:var(--ink-muted);font-size:var(--fs-body);line-height:1.45;
+}
+
+/* ===========================================================================
+   STOPKA Z LOGO (komponent 4: c-footer) - dol slajdu, logo Activy + meta
+   =========================================================================== */
+.c-footer{
+  position:absolute;z-index:3;
+  left:var(--margin-x);right:var(--margin-x);bottom:var(--margin-bottom);
+  display:flex;align-items:center;gap:20px;
+  padding-top:18px;border-top:1px solid var(--line-soft);
+  color:var(--ink-muted);font-size:var(--fs-caption);
+}
+.c-footer__logo img{display:block;height:36px;width:auto}
+.c-footer__spacer{flex:1}
+.c-footer__meta{color:var(--ink-soft);font-size:var(--fs-caption)}
+</style>
+</head>
+<body>
+
+<div class="stage-wrap" id="stageWrap">
+  <div class="stage">
+
+    <!-- DEKORACJA TLA (komponent 6) - ZA trescia, jeden akcent: zielen -->
+    <div class="c-blob c-blob--organic" style="left:-160px;top:-160px;width:440px;height:400px;opacity:.5"></div>
+    <div class="c-blob c-blob--arch" style="left:50%;transform:translateX(-50%);bottom:-70px;width:1560px;height:300px;opacity:.45"></div>
+    <div class="c-blob c-blob--wash" style="right:-200px;bottom:-220px;width:820px;height:820px"></div>
+
+    <!-- LOGO ACTIVY (komponent 4 / manifest) - prawy gorny rog -->
+    <div class="logo-activy">
+      <img src="assets/image7.png" alt="Activy">
+    </div>
+
+    <!-- CONTENT w safe-area -->
+    <div class="content">
+
+      <!-- KOMPONENT 3: naglowek sekcji - eyebrow -> duzy tytul (--fs-display) -->
+      <div class="c-section-head">
+        <div class="c-section-head__eyebrow">Jak zaczac z Activy</div>
+        <h1 class="c-section-head__title">Jak to dziala w <span class="accent">3 krokach</span></h1>
+      </div>
+
+      <!-- KOMPONENT 11: proces 1-2-3, numery w --brand -->
+      <div class="c-steps">
+        <div class="c-steps__item">
+          <div class="c-steps__num">1</div>
+          <div class="c-steps__title">Konfigurujemy akcje</div>
+          <div class="c-steps__body">Ustawiamy wyzwanie pod Twoja firme: dyscypliny, zespoly i zasady punktacji. Wszystko w cenie programu.</div>
+        </div>
+        <div class="c-steps__item">
+          <div class="c-steps__num">2</div>
+          <div class="c-steps__title">Pracownicy rywalizuja w aplikacji</div>
+          <div class="c-steps__body">Zespoly zbieraja punkty z telefonu - dzialy i regiony graja o czolowe miejsca, a zaangazowanie rosnie z tygodnia na tydzien.</div>
+        </div>
+        <div class="c-steps__item">
+          <div class="c-steps__num">3</div>
+          <div class="c-steps__title">Podsumowanie i raport</div>
+          <div class="c-steps__body">Dostajesz gotowy raport efektow: wyniki, frekwencja i zaangazowanie zespolow. Twarde dane dla zarzadu.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- KOMPONENT 4: stopka z logo Activy -->
+    <div class="c-footer">
+      <span class="c-footer__logo"><img src="assets/image7.png" alt="Activy"></span>
+      <span class="c-footer__spacer"></span>
+      <span class="c-footer__meta">activy.app &middot; Wyzwanie sportowe dla firm</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* fit-to-window: skaluje sztywna scene 1920x1080 do okna, zachowujac proporcje */
+(function () {
+  var BASE_W = 1920, BASE_H = 1080;
+  var wrap = document.getElementById('stageWrap');
+  function fit() {
+    var s = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+    wrap.style.transform = 'scale(' + s + ')';
+    var offX = (window.innerWidth - BASE_W * s) / 2;
+    var offY = (window.innerHeight - BASE_H * s) / 2;
+    wrap.style.left = offX + 'px';
+    wrap.style.top = offY + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+
+</body>
+</html>
